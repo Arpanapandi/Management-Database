@@ -1,0 +1,148 @@
+@page "{schema}/{table}"
+@model DbGeneral.Interface.Pages.TableColumns.CreateModel
+@{
+    ViewData["Title"] = "Tambah Field ke Tabel";
+}
+
+<div class="container-fluid">
+    <div class="row mb-3">
+        <div class="col">
+            <h2><i class="bi bi-plus-circle"></i> Tambah Field ke Tabel</h2>
+            <p class="text-muted">
+                Tambah kolom baru ke tabel <strong>@Model.SchemaName.@Model.TableName</strong>
+                <br />
+                <small class="text-info">
+                    <i class="bi bi-info-circle"></i> 
+                    Jika tabel sudah memiliki data dan kolom dipilih sebagai NOT NULL, kolom akan dibuat sebagai NULL. 
+                    Anda dapat mengisi datanya melalui form Edit Data.
+                </small>
+            </p>
+        </div>
+        <div class="col-auto">
+            <a asp-page="/MasterTables/Index" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Kembali
+            </a>
+        </div>
+    </div>
+    <hr />
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <form method="post">
+                        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+                        
+                        @if (TempData["ErrorMessage"] != null)
+                        {
+                            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                <i class="bi bi-exclamation-triangle"></i> @TempData["ErrorMessage"]
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        }
+
+                        <!-- Route parameters akan otomatis ter-bind dari URL -->
+                        <input type="hidden" name="schema" value="@Model.SchemaName" />
+                        <input type="hidden" name="table" value="@Model.TableName" />
+
+                        <div class="mb-3">
+                            <label asp-for="Column.ColumnName" class="form-label"></label>
+                            <input asp-for="Column.ColumnName" class="form-control" placeholder="Contoh: Name, Code, Price" />
+                            <span asp-validation-for="Column.ColumnName" class="text-danger"></span>
+                            <small class="form-text text-muted">Nama kolom tanpa spasi, gunakan PascalCase</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Column.DataType" class="form-label"></label>
+                            <select asp-for="Column.DataType" class="form-control" id="dataTypeSelect">
+                                <optgroup label="Text/String">
+                                    <option value="string">NVARCHAR (Text dengan panjang)</option>
+                                    <option value="varchar">VARCHAR (Text ASCII)</option>
+                                    <option value="char">CHAR (Fixed length)</option>
+                                    <option value="nchar">NCHAR (Unicode fixed)</option>
+                                    <option value="text">TEXT (Text panjang)</option>
+                                    <option value="ntext">NTEXT (Unicode text panjang)</option>
+                                </optgroup>
+                                <optgroup label="Numeric - Integer">
+                                    <option value="int">INT (Integer 32-bit)</option>
+                                    <option value="bigint">BIGINT (Integer 64-bit)</option>
+                                    <option value="smallint">SMALLINT (Integer 16-bit)</option>
+                                    <option value="tinyint">TINYINT (Integer 8-bit)</option>
+                                </optgroup>
+                                <optgroup label="Numeric - Decimal">
+                                    <option value="decimal">DECIMAL (Decimal presisi)</option>
+                                    <option value="numeric">NUMERIC (Numeric presisi)</option>
+                                    <option value="money">MONEY (Uang)</option>
+                                    <option value="smallmoney">SMALLMONEY (Uang kecil)</option>
+                                    <option value="float">FLOAT (Floating point)</option>
+                                    <option value="real">REAL (Floating point kecil)</option>
+                                </optgroup>
+                                <optgroup label="Date/Time">
+                                    <option value="datetime">DATETIME (Date & Time)</option>
+                                    <option value="date">DATE (Hanya tanggal)</option>
+                                    <option value="time">TIME (Hanya waktu)</option>
+                                    <option value="smalldatetime">SMALLDATETIME (Date & Time kecil)</option>
+                                    <option value="datetime2">DATETIME2 (Date & Time presisi)</option>
+                                </optgroup>
+                                <optgroup label="Boolean">
+                                    <option value="bool">BIT (True/False)</option>
+                                </optgroup>
+                                <optgroup label="Other">
+                                    <option value="uniqueidentifier">UNIQUEIDENTIFIER (GUID)</option>
+                                    <option value="binary">BINARY (Binary data)</option>
+                                    <option value="varbinary">VARBINARY (Variable binary)</option>
+                                </optgroup>
+                            </select>
+                            <span asp-validation-for="Column.DataType" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3" id="maxLengthGroup">
+                            <label asp-for="Column.MaxLength" class="form-label">Max Length</label>
+                            <input asp-for="Column.MaxLength" type="number" class="form-control" placeholder="100" min="1" max="8000" />
+                            <span asp-validation-for="Column.MaxLength" class="text-danger"></span>
+                            <small class="form-text text-muted">Hanya untuk tipe String</small>
+                        </div>
+
+                        <div class="mb-3 form-check">
+                            <input asp-for="Column.IsRequired" class="form-check-input" type="checkbox" />
+                            <label asp-for="Column.IsRequired" class="form-check-label">Wajib (NOT NULL)</label>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Column.DefaultValue" class="form-label">Default Value (Opsional)</label>
+                            <input asp-for="Column.DefaultValue" class="form-control" placeholder="Contoh: 0, 'N/A', GETDATE()" />
+                            <span asp-validation-for="Column.DefaultValue" class="text-danger"></span>
+                            <small class="form-text text-muted">Untuk datetime bisa gunakan GETDATE()</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-save"></i> Tambah Field
+                            </button>
+                            <a asp-page="/MasterTables/Index" class="btn btn-secondary">
+                                <i class="bi bi-x-circle"></i> Batal
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <script>
+        document.getElementById('dataTypeSelect').addEventListener('change', function() {
+            const maxLengthGroup = document.getElementById('maxLengthGroup');
+            const textTypes = ['string', 'varchar', 'char', 'nchar', 'binary', 'varbinary'];
+            if (textTypes.includes(this.value)) {
+                maxLengthGroup.style.display = 'block';
+            } else {
+                maxLengthGroup.style.display = 'none';
+            }
+        });
+    </script>
+}
+

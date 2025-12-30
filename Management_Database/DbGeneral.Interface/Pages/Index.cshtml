@@ -1,0 +1,34 @@
+@page
+@model DbGeneral.Interface.Pages.IndexModel
+@{
+    ViewData["Title"] = "Home Page";
+}
+
+<div class="text-center">
+    <h1 class="display-4">Welcome to Db.General Interface</h1>
+    <p class="lead">Master Data Management System</p>
+    <p>Sistem ini memungkinkan Anda mengelola master data tanpa perlu mengakses SQL Server secara langsung.</p>
+    <hr />
+    <div class="row mt-4">
+        <div class="col-md-6 mb-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="bi bi-table"></i> Kelola Tabel Master</h5>
+                    <p class="card-text">Buat, edit, atau hapus tabel master baru di database tanpa perlu akses langsung ke SQL Server.</p>
+                    <a asp-page="/MasterTables/Index" class="btn btn-primary me-2">Daftar Tabel</a>
+                    <a asp-page="/MasterTables/Create" class="btn btn-success">Buat Tabel Baru</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 mb-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="bi bi-database"></i> Kelola Data</h5>
+                    <p class="card-text">Kelola data di semua tabel master yang sudah ada melalui interface aplikasi. Akses melalui Daftar Tabel Master.</p>
+                    <a asp-page="/MasterTables/Index" class="btn btn-primary">Daftar Tabel Master</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

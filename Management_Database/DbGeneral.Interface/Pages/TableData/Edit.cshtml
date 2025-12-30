@@ -1,0 +1,145 @@
+@page "{schema}/{table}/{id}"
+@model DbGeneral.Interface.Pages.TableData.EditModel
+@{
+    ViewData["Title"] = $"Edit Data: {Model.SchemaName}.{Model.TableName}";
+}
+
+<div class="container-fluid">
+    <div class="row mb-3">
+        <div class="col">
+            <h2><i class="bi bi-pencil"></i> Edit Data: <strong>@Model.SchemaName.@Model.TableName</strong></h2>
+        </div>
+        <div class="col-auto">
+            <a asp-page="Index" asp-route-schema="@Model.SchemaName" asp-route-table="@Model.TableName" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Kembali
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <form method="post">
+                        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+                        
+                        @if (TempData["ErrorMessage"] != null)
+                        {
+                            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                <i class="bi bi-exclamation-triangle"></i> @TempData["ErrorMessage"]
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        }
+
+                        @foreach (var column in Model.Columns)
+                        {
+                            <div class="mb-3">
+                                <label class="form-label">@column.ColumnName @(column.IsRequired ? "*" : "")</label>
+                                
+                                @{
+                                    var dataTypeLower = column.DataType.ToLower();
+                                    var isUpdatedDate = column.ColumnName.Equals("UpdatedDate", StringComparison.OrdinalIgnoreCase);
+                                }
+                                @if (dataTypeLower == "bool" || dataTypeLower == "bit")
+                                {
+                                    <div class="form-check">
+                                        <input type="checkbox" 
+                                               name="FormData[@column.ColumnName]" 
+                                               value="true" 
+                                               class="form-check-input" 
+                                               @(Model.FormData.ContainsKey(column.ColumnName) && Model.FormData[column.ColumnName] == "true" ? "checked" : "") />
+                                        <label class="form-check-label">Aktif</label>
+                                    </div>
+                                }
+                                else if (dataTypeLower == "date" || (isUpdatedDate && (dataTypeLower == "datetime" || dataTypeLower == "smalldatetime" || dataTypeLower == "datetime2")))
+                                {
+                                    <!-- Gunakan type="date" untuk kolom date atau UpdatedDate yang datetime tapi hanya butuh tanggal -->
+                                    <input type="date" 
+                                           name="FormData[@column.ColumnName]" 
+                                           class="form-control" 
+                                           value="@(Model.FormData.ContainsKey(column.ColumnName) ? Model.FormData[column.ColumnName] : "")"
+                                           @(column.IsRequired ? "required" : "") />
+                                }
+                                else if (dataTypeLower == "datetime" || dataTypeLower == "smalldatetime" || dataTypeLower == "datetime2")
+                                {
+                                    <input type="datetime-local" 
+                                           name="FormData[@column.ColumnName]" 
+                                           class="form-control" 
+                                           value="@(Model.FormData.ContainsKey(column.ColumnName) ? Model.FormData[column.ColumnName] : "")"
+                                           @(column.IsRequired ? "required" : "") />
+                                }
+                                else if (dataTypeLower == "time")
+                                {
+                                    <input type="time" 
+                                           name="FormData[@column.ColumnName]" 
+                                           class="form-control" 
+                                           value="@(Model.FormData.ContainsKey(column.ColumnName) ? Model.FormData[column.ColumnName] : "")"
+                                           @(column.IsRequired ? "required" : "") />
+                                }
+                                else if (dataTypeLower == "time")
+                                {
+                                    <input type="time" 
+                                           name="FormData[@column.ColumnName]" 
+                                           class="form-control" 
+                                           value="@(Model.FormData.ContainsKey(column.ColumnName) ? Model.FormData[column.ColumnName] : "")"
+                                           @(column.IsRequired ? "required" : "") />
+                                }
+                                else if (dataTypeLower == "int" || dataTypeLower == "integer" || dataTypeLower == "bigint" || dataTypeLower == "smallint" || dataTypeLower == "tinyint")
+                                {
+                                    <input type="number" 
+                                           name="FormData[@column.ColumnName]" 
+                                           class="form-control" 
+                                           value="@(Model.FormData.ContainsKey(column.ColumnName) ? Model.FormData[column.ColumnName] : "")"
+                                           @(column.IsRequired ? "required" : "") />
+                                }
+                                else if (dataTypeLower == "decimal" || dataTypeLower == "money" || dataTypeLower == "smallmoney" || dataTypeLower == "numeric" || dataTypeLower == "float" || dataTypeLower == "real")
+                                {
+                                    <input type="number" 
+                                           step="0.01" 
+                                           name="FormData[@column.ColumnName]" 
+                                           class="form-control" 
+                                           value="@(Model.FormData.ContainsKey(column.ColumnName) ? Model.FormData[column.ColumnName] : "")"
+                                           @(column.IsRequired ? "required" : "") />
+                                }
+                                else if (dataTypeLower == "uniqueidentifier" || dataTypeLower == "guid")
+                                {
+                                    <input type="text" 
+                                           name="FormData[@column.ColumnName]" 
+                                           class="form-control" 
+                                           value="@(Model.FormData.ContainsKey(column.ColumnName) ? Model.FormData[column.ColumnName] : "")"
+                                           pattern="[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
+                                           placeholder="00000000-0000-0000-0000-000000000000"
+                                           @(column.IsRequired ? "required" : "") />
+                                }
+                                else
+                                {
+                                    <input type="text" 
+                                           name="FormData[@column.ColumnName]" 
+                                           class="form-control" 
+                                           value="@(Model.FormData.ContainsKey(column.ColumnName) ? Model.FormData[column.ColumnName] : "")"
+                                           maxlength="@column.MaxLength" 
+                                           @(column.IsRequired ? "required" : "") />
+                                }
+                                
+                                <small class="form-text text-muted">@column.DataType</small>
+                            </div>
+                        }
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save"></i> Simpan
+                        </button>
+                        <a asp-page="Index" asp-route-schema="@Model.SchemaName" asp-route-table="@Model.TableName" class="btn btn-secondary">
+                            <i class="bi bi-x-circle"></i> Batal
+                        </a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+}
+

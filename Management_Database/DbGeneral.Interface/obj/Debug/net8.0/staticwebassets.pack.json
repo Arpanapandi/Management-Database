@@ -1,0 +1,29 @@
+{
+  "Files": [
+    {
+      "Id": "C:\\Users\\arpan\\Management_Database\\DbGeneral.Interface\\wwwroot\\css\\site.css",
+      "PackagePath": "staticwebassets\\css\\site.css"
+    },
+    {
+      "Id": "C:\\Users\\arpan\\Management_Database\\DbGeneral.Interface\\wwwroot\\js\\site.js",
+      "PackagePath": "staticwebassets\\js\\site.js"
+    },
+    {
+      "Id": "obj\\Debug\\net8.0\\staticwebassets\\msbuild.DbGeneral.Interface.Microsoft.AspNetCore.StaticWebAssets.props",
+      "PackagePath": "build\\Microsoft.AspNetCore.StaticWebAssets.props"
+    },
+    {
+      "Id": "obj\\Debug\\net8.0\\staticwebassets\\msbuild.build.DbGeneral.Interface.props",
+      "PackagePath": "build\\DbGeneral.Interface.props"
+    },
+    {
+      "Id": "obj\\Debug\\net8.0\\staticwebassets\\msbuild.buildMultiTargeting.DbGeneral.Interface.props",
+      "PackagePath": "buildMultiTargeting\\DbGeneral.Interface.props"
+    },
+    {
+      "Id": "obj\\Debug\\net8.0\\staticwebassets\\msbuild.buildTransitive.DbGeneral.Interface.props",
+      "PackagePath": "buildTransitive\\DbGeneral.Interface.props"
+    }
+  ],
+  "ElementsToRemove": []
+}

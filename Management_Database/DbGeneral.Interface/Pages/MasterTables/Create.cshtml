@@ -1,0 +1,254 @@
+@page
+@model DbGeneral.Interface.Pages.MasterTables.CreateModel
+@{
+    ViewData["Title"] = "Buat Tabel Master Baru";
+}
+
+<div class="container-fluid">
+    <div class="row mb-3">
+        <div class="col">
+            <h2><i class="bi bi-plus-circle"></i> Buat Tabel Master Baru</h2>
+        </div>
+        <div class="col-auto">
+            <a asp-page="Index" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Kembali
+            </a>
+        </div>
+    </div>
+    <hr />
+
+    <div class="row">
+        <div class="col-md-10">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <form method="post" id="createTableForm">
+                        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+                        
+                        @if (TempData["ErrorMessage"] != null)
+                        {
+                            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                <i class="bi bi-exclamation-triangle"></i> @TempData["ErrorMessage"]
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        }
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="MasterTable.TableName" class="form-label"></label>
+                                    <input asp-for="MasterTable.TableName" class="form-control" placeholder="Contoh: ManPower, Machines, Products" />
+                                    <span asp-validation-for="MasterTable.TableName" class="text-danger"></span>
+                                    <small class="form-text text-muted">Nama tabel tanpa spasi, gunakan PascalCase</small>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="MasterTable.SchemaName" class="form-label"></label>
+                                    <select asp-for="MasterTable.SchemaName" class="form-control" asp-items="Model.Schemas">
+                                        <option value="">-- Pilih Schema --</option>
+                                    </select>
+                                    <span asp-validation-for="MasterTable.SchemaName" class="text-danger"></span>
+                                    <small class="form-text text-muted">Pilih schema atau ketik nama schema baru</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="MasterTable.Description" class="form-label"></label>
+                            <textarea asp-for="MasterTable.Description" class="form-control" rows="2" placeholder="Deskripsi tabel (opsional)"></textarea>
+                            <span asp-validation-for="MasterTable.Description" class="text-danger"></span>
+                        </div>
+
+                        <hr />
+
+                        <h5 class="mb-3">Kolom Tabel</h5>
+                        <p class="text-muted">Tentukan kolom-kolom yang akan ada di tabel ini. Kolom Id (Primary Key) akan otomatis ditambahkan.</p>
+
+                        <div id="columns-container">
+                            @if (Model.Columns != null && Model.Columns.Any())
+                            {
+                                for (int i = 0; i < Model.Columns.Count; i++)
+                                {
+                                    <div class="column-item border p-3 mb-3 rounded">
+                                        <div class="row">
+                                            <div class="col-md-4">
+                                                <label class="form-label">Nama Kolom</label>
+                                                <input asp-for="Columns[i].ColumnName" class="form-control" placeholder="Contoh: Name, Code, Price" />
+                                                <span asp-validation-for="Columns[i].ColumnName" class="text-danger"></span>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <label class="form-label">Tipe Data</label>
+                                                <select asp-for="Columns[i].DataType" class="form-control">
+                                                    <optgroup label="Text/String">
+                                                        <option value="string">NVARCHAR (Text dengan panjang)</option>
+                                                        <option value="varchar">VARCHAR (Text ASCII)</option>
+                                                        <option value="char">CHAR (Fixed length)</option>
+                                                        <option value="nchar">NCHAR (Unicode fixed)</option>
+                                                        <option value="text">TEXT (Text panjang)</option>
+                                                        <option value="ntext">NTEXT (Unicode text panjang)</option>
+                                                    </optgroup>
+                                                    <optgroup label="Numeric - Integer">
+                                                        <option value="int">INT (Integer 32-bit)</option>
+                                                        <option value="bigint">BIGINT (Integer 64-bit)</option>
+                                                        <option value="smallint">SMALLINT (Integer 16-bit)</option>
+                                                        <option value="tinyint">TINYINT (Integer 8-bit)</option>
+                                                    </optgroup>
+                                                    <optgroup label="Numeric - Decimal">
+                                                        <option value="decimal">DECIMAL (Decimal presisi)</option>
+                                                        <option value="numeric">NUMERIC (Numeric presisi)</option>
+                                                        <option value="money">MONEY (Uang)</option>
+                                                        <option value="smallmoney">SMALLMONEY (Uang kecil)</option>
+                                                        <option value="float">FLOAT (Floating point)</option>
+                                                        <option value="real">REAL (Floating point kecil)</option>
+                                                    </optgroup>
+                                                    <optgroup label="Date/Time">
+                                                        <option value="datetime">DATETIME (Date & Time)</option>
+                                                        <option value="date">DATE (Hanya tanggal)</option>
+                                                        <option value="time">TIME (Hanya waktu)</option>
+                                                        <option value="smalldatetime">SMALLDATETIME (Date & Time kecil)</option>
+                                                        <option value="datetime2">DATETIME2 (Date & Time presisi)</option>
+                                                    </optgroup>
+                                                    <optgroup label="Boolean">
+                                                        <option value="bool">BIT (True/False)</option>
+                                                    </optgroup>
+                                                    <optgroup label="Other">
+                                                        <option value="uniqueidentifier">UNIQUEIDENTIFIER (GUID)</option>
+                                                        <option value="binary">BINARY (Binary data)</option>
+                                                        <option value="varbinary">VARBINARY (Variable binary)</option>
+                                                    </optgroup>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-2">
+                                                <label class="form-label">Max Length</label>
+                                                <input asp-for="Columns[i].MaxLength" type="number" class="form-control" placeholder="100" min="1" max="8000" />
+                                                <small class="form-text text-muted">Hanya untuk String</small>
+                                            </div>
+                                            <div class="col-md-2">
+                                                <label class="form-label">Wajib</label>
+                                                <div class="form-check mt-2">
+                                                    <input asp-for="Columns[i].IsRequired" class="form-check-input" type="checkbox" />
+                                                    <label class="form-check-label">NOT NULL</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-1">
+                                                <label class="form-label">&nbsp;</label>
+                                                <button type="button" class="btn btn-danger btn-sm w-100" onclick="removeColumn(this)">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            }
+                        </div>
+
+                        <button type="button" class="btn btn-secondary mb-3" onclick="addColumn()">
+                            <i class="bi bi-plus-circle"></i> Tambah Kolom
+                        </button>
+
+                        <hr />
+
+                        <div class="mb-3">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-save"></i> Buat Tabel
+                            </button>
+                            <a asp-page="Index" class="btn btn-secondary">
+                                <i class="bi bi-x-circle"></i> Batal
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <script>
+        let columnIndex = @(Model.Columns?.Count ?? 0);
+
+        function addColumn() {
+            const container = document.getElementById('columns-container');
+            const columnHtml = `
+                <div class="column-item border p-3 mb-3 rounded">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <label class="form-label">Nama Kolom</label>
+                            <input name="Columns[${columnIndex}].ColumnName" class="form-control" placeholder="Contoh: Name, Code" required />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Tipe Data</label>
+                            <select name="Columns[${columnIndex}].DataType" class="form-control">
+                                <optgroup label="Text/String">
+                                    <option value="string">NVARCHAR (Text dengan panjang)</option>
+                                    <option value="varchar">VARCHAR (Text ASCII)</option>
+                                    <option value="char">CHAR (Fixed length)</option>
+                                    <option value="nchar">NCHAR (Unicode fixed)</option>
+                                    <option value="text">TEXT (Text panjang)</option>
+                                    <option value="ntext">NTEXT (Unicode text panjang)</option>
+                                </optgroup>
+                                <optgroup label="Numeric - Integer">
+                                    <option value="int">INT (Integer 32-bit)</option>
+                                    <option value="bigint">BIGINT (Integer 64-bit)</option>
+                                    <option value="smallint">SMALLINT (Integer 16-bit)</option>
+                                    <option value="tinyint">TINYINT (Integer 8-bit)</option>
+                                </optgroup>
+                                <optgroup label="Numeric - Decimal">
+                                    <option value="decimal">DECIMAL (Decimal presisi)</option>
+                                    <option value="numeric">NUMERIC (Numeric presisi)</option>
+                                    <option value="money">MONEY (Uang)</option>
+                                    <option value="smallmoney">SMALLMONEY (Uang kecil)</option>
+                                    <option value="float">FLOAT (Floating point)</option>
+                                    <option value="real">REAL (Floating point kecil)</option>
+                                </optgroup>
+                                <optgroup label="Date/Time">
+                                    <option value="datetime">DATETIME (Date & Time)</option>
+                                    <option value="date">DATE (Hanya tanggal)</option>
+                                    <option value="time">TIME (Hanya waktu)</option>
+                                    <option value="smalldatetime">SMALLDATETIME (Date & Time kecil)</option>
+                                    <option value="datetime2">DATETIME2 (Date & Time presisi)</option>
+                                </optgroup>
+                                <optgroup label="Boolean">
+                                    <option value="bool">BIT (True/False)</option>
+                                </optgroup>
+                                <optgroup label="Other">
+                                    <option value="uniqueidentifier">UNIQUEIDENTIFIER (GUID)</option>
+                                    <option value="binary">BINARY (Binary data)</option>
+                                    <option value="varbinary">VARBINARY (Variable binary)</option>
+                                </optgroup>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Max Length</label>
+                            <input name="Columns[${columnIndex}].MaxLength" type="number" class="form-control" placeholder="100" min="1" max="8000" />
+                            <small class="form-text text-muted">Hanya untuk String</small>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Wajib</label>
+                            <div class="form-check mt-2">
+                                <input name="Columns[${columnIndex}].IsRequired" class="form-check-input" type="checkbox" />
+                                <label class="form-check-label">NOT NULL</label>
+                            </div>
+                        </div>
+                        <div class="col-md-1">
+                            <label class="form-label">&nbsp;</label>
+                            <button type="button" class="btn btn-danger btn-sm w-100" onclick="removeColumn(this)">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.insertAdjacentHTML('beforeend', columnHtml);
+            columnIndex++;
+        }
+
+        function removeColumn(button) {
+            button.closest('.column-item').remove();
+        }
+    </script>
+}
+

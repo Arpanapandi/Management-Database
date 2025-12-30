@@ -1,0 +1,70 @@
+@page "{schema}/{table}/{id}"
+@model DbGeneral.Interface.Pages.TableData.DeleteModel
+@{
+    ViewData["Title"] = $"Hapus Data: {Model.SchemaName}.{Model.TableName}";
+}
+
+<div class="container-fluid">
+    <div class="row mb-3">
+        <div class="col">
+            <h2><i class="bi bi-trash"></i> Hapus Data: <strong>@Model.SchemaName.@Model.TableName</strong></h2>
+        </div>
+        <div class="col-auto">
+            <a asp-page="Index" asp-route-schema="@Model.SchemaName" asp-route-table="@Model.TableName" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Kembali
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    @if (Model.Data != null)
+                    {
+                        <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-triangle"></i> Apakah Anda yakin ingin menghapus data ini?
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table table-bordered">
+                                <tbody>
+                                    @foreach (var item in Model.Data)
+                                    {
+                                        <tr>
+                                            <th style="width: 200px;">@item.Key</th>
+                                            <td>@(item.Value?.ToString() ?? "-")</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <form method="post">
+                            <button type="submit" class="btn btn-danger">
+                                <i class="bi bi-trash"></i> Ya, Hapus
+                            </button>
+                            <a asp-page="Index" asp-route-schema="@Model.SchemaName" asp-route-table="@Model.TableName" class="btn btn-secondary">
+                                <i class="bi bi-x-circle"></i> Batal
+                            </a>
+                        </form>
+                    }
+                    else
+                    {
+                        <div class="alert alert-danger">
+                            <i class="bi bi-exclamation-triangle"></i> Data tidak ditemukan.
+                        </div>
+                        <a asp-page="Index" asp-route-schema="@Model.SchemaName" asp-route-table="@Model.TableName" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Kembali
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+}
+
